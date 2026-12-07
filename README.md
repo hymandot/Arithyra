@@ -5,13 +5,19 @@ It provides numerical primitives, real vectors and matrices, reusable dense
 factorizations, least squares, complex arithmetic, and solution diagnostics.
 The library uses stable, safe Rust and has zero runtime crate dependencies.
 
+Maintained by [HymanCodes](https://github.com/hymandot).
+
 ## Install from source
 
-Add the path dependency to an application next to this source directory.
+Clone the repository beside your application, then add the path dependency.
+
+```sh
+git clone https://github.com/hymandot/Arithyra.git
+```
 
 ```toml
 [dependencies]
-arithyra = { path = "../arithyra" }
+arithyra = { path = "../Arithyra" }
 ```
 
 The crate is prepared for crates.io. The installation above uses the supplied

@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Native Rust numerical primitives, dense linear algebra, and complex arithmetic"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/hymandot/Arithyra"
 readme = "README.md"
 keywords = ["numerics", "linear-algebra", "matrix", "scientific", "complex"]
 categories = ["mathematics", "science"]
