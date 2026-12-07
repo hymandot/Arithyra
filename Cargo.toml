@@ -1,0 +1,23 @@
+[package]
+name = "arithyra"
+version = "0.1.0"
+edition = "2024"
+description = "Native Rust numerical primitives, dense linear algebra, and complex arithmetic"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["numerics", "linear-algebra", "matrix", "scientific", "complex"]
+categories = ["mathematics", "science"]
+exclude = [".github/"]
+
+[dev-dependencies]
+criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+faer = { version = "0.22", default-features = false, features = ["std", "linalg"] }
+nalgebra = { version = "0.34", default-features = false, features = ["std"] }
+ndarray = "0.17"
+num-complex = "0.4"
+proptest = { version = "1.9", default-features = false, features = ["std"] }
+stats_alloc = "0.1.10"
+
+[[bench]]
+name = "dense"
+harness = false
