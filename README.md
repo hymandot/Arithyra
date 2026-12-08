@@ -7,11 +7,15 @@ The library uses stable, safe Rust and has zero runtime crate dependencies.
 
 ## Install from source
 
-Add the path dependency to an application next to this source directory.
+Clone the repository beside your application, then add the path dependency.
+
+```sh
+git clone https://github.com/hymandot/Arithyra.git
+```
 
 ```toml
 [dependencies]
-arithyra = { path = "../arithyra" }
+arithyra = { path = "../Arithyra" }
 ```
 
 The crate is prepared for crates.io. The installation above uses the supplied
@@ -62,6 +66,10 @@ algorithm-specific input scale. See the [numerical report](NUMERICAL_ACCURACY.md
 for thresholds, edge cases, and interpretations of residual and condition
 diagnostics.
 
+## Architecture
+
+[`src/vector.rs`](src/vector.rs) and [`src/matrix.rs`](src/matrix.rs) define checked dense storage. [`src/linalg/`](src/linalg) implements reusable factorizations and direct solvers. [`src/numerics/`](src/numerics) contains numerical kernels, and [`src/diagnostics.rs`](src/diagnostics.rs) computes residual and conditioning estimates. Pass a `Tolerance` when creating a factorization to tune its numerical thresholds.
+
 ## Reproduce the results
 
 ```sh
@@ -72,7 +80,7 @@ cargo bench --locked
 ```
 
 See the [architecture](ARCHITECTURE.md), [technical paper](TECHNICAL_PAPER.md),
-[benchmark report](BENCHMARKS.md), and [release roadmap](ROADMAP.md).
+and [benchmark report](BENCHMARKS.md).
 
 Licensed under either the [MIT license](LICENSE-MIT) or
 [Apache License, Version 2.0](LICENSE-APACHE), at your option.
