@@ -1,13 +1,12 @@
 # Arithyra
 
-Arithyra 0.1 is a dense scientific computing library for finite binary64 data.
-It provides numerical primitives, real vectors and matrices, reusable dense
-factorizations, least squares, complex arithmetic, and solution diagnostics.
-The library uses stable, safe Rust and has zero runtime crate dependencies.
+[![Build and tests](https://github.com/hymandot/Arithyra/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hymandot/Arithyra/actions/workflows/ci.yml)
 
-## Install from source
+Arithyra is a dependency-free Rust library for dense numerical computing. It works with finite `f64` values and provides real vectors and matrices, reusable factorizations, least squares, complex arithmetic, and diagnostics for understanding the quality of a solution.
 
-Clone the repository beside your application, then add the path dependency.
+## Solve a linear system
+
+Clone the repository alongside your application and add a local dependency.
 
 ```sh
 git clone https://github.com/hymandot/Arithyra.git
@@ -18,10 +17,7 @@ git clone https://github.com/hymandot/Arithyra.git
 arithyra = { path = "../Arithyra" }
 ```
 
-The crate is prepared for crates.io. The installation above uses the supplied
-source tree.
-
-## Linear systems and diagnostics
+Factor the matrix once, solve for a right-hand side, then inspect the residual and conditioning estimate.
 
 ```rust
 use arithyra::{Matrix, Tolerance, Vector, diagnostics, linalg::Lu};
@@ -29,46 +25,29 @@ use arithyra::{Matrix, Tolerance, Vector, diagnostics, linalg::Lu};
 fn main() -> arithyra::Result<()> {
     let a = Matrix::from_rows([[3.0, 2.0], [1.0, 4.0]])?;
     let b = Vector::from_vec(vec![7.0, 9.0])?;
+    let lu = Lu::decompose(&a, Tolerance::default())?;
 
-    let factor = Lu::decompose(&a, Tolerance::default())?;
-    let x = factor.solve(&b)?;
-    let report = diagnostics::residual_report(&a, &x, &b)?;
-    let condition = diagnostics::condition_estimate_inf(&factor)?;
+    let x = lu.solve(&b)?;
+    let residual = diagnostics::residual_report(&a, &x, &b)?;
+    let condition = diagnostics::condition_estimate_inf(&lu)?;
 
     assert_eq!(x.as_slice(), &[1.0, 2.0]);
-    assert_eq!(report.backward_error_inf, 0.0);
+    println!("backward error: {}", residual.backward_error_inf);
     println!("estimated condition number: {condition}");
     Ok(())
 }
 ```
 
-Use [`linalg::least_squares`](src/linalg.rs) for tall or square full-column-rank
-least-squares problems. Use [`Cholesky`](src/linalg/cholesky.rs) for symmetric
-positive-definite systems and [`Qr`](src/linalg/qr.rs) to extract economy
-factors or apply the full orthogonal map.
+## Numerical scope
 
-```rust
-use arithyra::Complex64;
+| Task | API |
+| --- | --- |
+| Square linear systems | [Partial-pivoting LU](src/linalg/lu.rs) |
+| Symmetric positive-definite systems | [Cholesky](src/linalg/cholesky.rs) |
+| Tall or square, full-column-rank least squares | [Householder QR and least squares](src/linalg.rs) |
+| Residuals, backward error, and conditioning | [Diagnostics](src/diagnostics.rs) |
 
-fn main() -> arithyra::Result<()> {
-    let z = Complex64::new(-2.0, -0.0)?;
-    assert_eq!(z.ln()?.im(), -std::f64::consts::PI);
-    assert_eq!(Complex64::I.mul(Complex64::I)?.re(), -1.0);
-    Ok(())
-}
-```
-
-Public constructors reject nonfinite entries. Recoverable errors carry
-structured information about the input or numerical failure. Empty shapes
-retain both dimensions. Individual dense buffers are capped at 2²⁴ elements
-(128 MiB of binary64 storage). The default tolerance is relative to an
-algorithm-specific input scale. See the [numerical report](NUMERICAL_ACCURACY.md)
-for thresholds, edge cases, and interpretations of residual and condition
-diagnostics.
-
-## Architecture
-
-[`src/vector.rs`](src/vector.rs) and [`src/matrix.rs`](src/matrix.rs) define checked dense storage. [`src/linalg/`](src/linalg) implements reusable factorizations and direct solvers. [`src/numerics/`](src/numerics) contains numerical kernels, and [`src/diagnostics.rs`](src/diagnostics.rs) computes residual and conditioning estimates. Pass a `Tolerance` when creating a factorization to tune its numerical thresholds.
+Public constructors reject nonfinite values. Each dense buffer is capped at 2²⁴ elements (128 MiB). The default tolerance uses an algorithm-specific scale, and callers can supply a different `Tolerance`. A small residual can coexist with an ill-conditioned system. See the [numerical accuracy report](NUMERICAL_ACCURACY.md) for thresholds, edge cases, and measured examples.
 
 ## Reproduce the results
 
@@ -79,8 +58,6 @@ cargo run --release --example scientific_validation --locked
 cargo bench --locked
 ```
 
-See the [architecture](ARCHITECTURE.md), [technical paper](TECHNICAL_PAPER.md),
-and [benchmark report](BENCHMARKS.md).
+[Architecture](ARCHITECTURE.md) · [Technical paper](TECHNICAL_PAPER.md) · [Benchmark report](BENCHMARKS.md)
 
-Licensed under either the [MIT license](LICENSE-MIT) or
-[Apache License, Version 2.0](LICENSE-APACHE), at your option.
+Licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
